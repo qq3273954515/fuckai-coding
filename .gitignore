@@ -1,0 +1,11 @@
+process/temporary file/
+TEST/
+RESULT/
+.env
+*.local
+.DS_Store
+Thumbs.db
+# 本地由 setup 渲染生成的个人配置与规则（避免把个人主目录提交回共享模板仓库）
+/config.json
+/rules/
+/skills/
