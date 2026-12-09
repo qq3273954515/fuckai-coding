@@ -4,7 +4,7 @@
 
 ## 1. 产出路径与技能触发锚点
 
-- **路径与交付（→ `project-delivery`）**：所有产出须落在 `{{WORKSPACE_ROOT}}\`（非项目对话放 `chat\<YYYY-M-D HH：MM>——<主题>\`，项目放 `project\<项目名>\<master|分支名>\`）。涉及新建目录、Git `worktree`、`.gitignore`、SemVer 版本进位、提交打包 `RESULT/*.zip` 或推送 GitHub 时，先读取并遵循 `project-delivery` 技能。
+- **路径与交付（→ `project-delivery`）**：所有产出须落在 `{{WORKSPACE_ROOT}}\`（非项目对话放 `chat\<YYYY-M-D HH：MM>——<主题>\`，项目放 `project\<项目名>\<master|分支名>\`）。涉及新建目录、Git `worktree`、`.gitignore`、SemVer 版本进位、提交打包 `releases/*.zip` 或推送 GitHub 时，先读取并遵循 `project-delivery` 技能。
 - **Git 与发布底线**：禁止提交密钥/凭据；未经用户明确确认，不执行 `git reset --hard`、`git push --force` 或公开（Public）推送 GitHub。
 - **复杂需求与 OpenSpec（→ `openspec-workflow`）**：面对复杂/跨模块需求，先分析拆解并给出实现方案确认，再分步实现与验证；`{{WORKSPACE_ROOT}}\project\` 下的非平凡变更先读取并遵循 `openspec-workflow` 技能，单点小修与非项目对话豁免。
 

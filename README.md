@@ -91,7 +91,7 @@ global-dev-standards/
 | **边界与反无效忙碌（stop-that-shit）** | `templates/rules/AGENTS.md` | 禁范围蔓延（S）、禁假想加固与吞异常（H）、只读场景禁改文件（I）、状态未变不空转（T）、结论直给（STSS）。 |
 | **UI 与前后端注释隔离** | `templates/rules/AGENTS.md` | 前端保持界面简洁，下发到客户端的文件不留详细注释或业务说明；必要 `why` 注释统一写在后端或仓库文档。 |
 | **沟通对齐与扩展建议** | `templates/rules/AGENTS.md` | 首次涉及专业术语一句话通俗科普、误用简明纠正、模糊处给 2–3 个选项确认；遇高频/外部流程主动推荐 Hook/Skill/MCP/Plugin。 |
-| **产出隔离与 Git 交付闭环** | `templates/skills/project-delivery/SKILL.md` | 非项目对话归档至 `<主目录>/chat/<YYYY-M-D HH：MM>——<主题>/`；项目按 `<主目录>/project/<项目名>/<分支名>/{process,RESULT,TEST}` 组织，配合 `git worktree`、`.gitignore`、SemVer（测试 `0.0.x` → 提交 `0.x.0` → 发布 `1.0.0`）与 `RESULT/*.zip` 不覆盖归档。 |
+| **产出隔离与 Git 交付闭环** | `templates/skills/project-delivery/SKILL.md` | 非项目对话归档至 `<主目录>/chat/<YYYY-M-D HH：MM>——<主题>/`；项目按 `<主目录>/project/<项目名>/<分支名>/{src,openspec,prompts,tmp,preview,releases}` 组织，配合 `git worktree`、`.gitignore`、SemVer（测试 `0.0.x` → 提交 `0.x.0` → 发布 `1.0.0`）、合规自检脚本与 `releases/*.zip` 不覆盖归档。 |
 | **复杂需求拆解与 OpenSpec** | `templates/skills/openspec-workflow/SKILL.md` | 项目内非平凡变更先拆解方案并写轻量 `openspec/changes/<id>/`（`proposal.md`、`specs/`、`tasks.md`），按 Propose → Apply → Verify & Archive 闭环合并回 `openspec/specs/`；单点小修豁免。 |
 
 ---

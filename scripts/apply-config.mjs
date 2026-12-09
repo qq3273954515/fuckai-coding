@@ -9,6 +9,7 @@ const PLUGIN_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '.
 const TEMPLATE_FILES = [
   'rules/AGENTS.md',
   'skills/project-delivery/SKILL.md',
+  'skills/project-delivery/scripts/check-project.mjs',
   'skills/openspec-workflow/SKILL.md',
 ];
 

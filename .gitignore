@@ -1,6 +1,6 @@
-process/temporary file/
-TEST/
-RESULT/
+tmp/
+preview/
+releases/
 .env
 *.local
 .DS_Store

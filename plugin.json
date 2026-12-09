@@ -2,5 +2,5 @@
   "name": "global-dev-standards",
   "displayName": "Global Dev Standards",
   "description": "可自定义主目录的个人全局开发规范（精简常驻规则 + project-delivery / openspec-workflow 按需技能）",
-  "version": "1.7.0"
+  "version": "1.8.0"
 }

@@ -20,7 +20,7 @@ description: >-
 
 ## 3. 目录结构（纳入 Git 追踪）
 
-位于项目分支根目录 `openspec/`（区分于 `process/prompt file/`：后者存原始素材与提示词，前者存随代码演进的工程规范）：
+位于项目分支根目录 `openspec/`（区分于 `prompts/`：后者存用户原始素材与数据，前者存随代码演进的工程规范）：
 
 - `openspec/specs/`：系统当前权威事实规范（source of truth）。
 - `openspec/changes/<change-id>/`：本次变更的增量目录（保持轻量，拒绝冗长 PRD）：
