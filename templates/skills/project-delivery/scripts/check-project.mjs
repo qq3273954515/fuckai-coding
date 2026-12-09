@@ -35,6 +35,12 @@ if (fs.existsSync(previewDir) && fs.readdirSync(previewDir).length === 0) {
   warnings.push('preview/ 当前为空（如项目有构建产物，请同步最新测试版至 preview/）');
 }
 
+for (const redundant of ['dist', 'build']) {
+  if (fs.existsSync(path.join(targetDir, redundant))) {
+    warnings.push(`根目录存在冗余构建目录 ${redundant}/，建议让构建脚本直接输出到 preview/`);
+  }
+}
+
 for (const legacy of ['process', 'TEST', 'RESULT']) {
   if (fs.existsSync(path.join(targetDir, legacy))) {
     warnings.push(`检测到旧版目录 ${legacy}/，建议清理以保持方案 B 一致`);
