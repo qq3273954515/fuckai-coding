@@ -1,7 +1,7 @@
 ---
 name: project-delivery
 description: >-
-  当用户要求存放对话或项目产出到 {{WORKSPACE_ROOT}}、创建 chat 主题目录、初始化新项目或 git worktree 分支、配置 .gitignore、推进 SemVer 版本号、提交/打包交付版本（releases/*.zip + git tag）或推送 GitHub 发布时，使用本技能。
+  当在 {{WORKSPACE_ROOT}}\project\ 下新增任何源码、脚本或产物文件前，或用户要求存放对话/项目产出到 {{WORKSPACE_ROOT}}、创建 chat 主题目录、初始化新项目或 git worktree 分支、配置 .gitignore、推进 SemVer 版本号、提交/打包交付版本（releases/*.zip + git tag）或推送 GitHub 发布时，使用本技能。
 ---
 
 # 项目路径、Git 工作流与交付规范（方案 B 工程化标准）
