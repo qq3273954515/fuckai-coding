@@ -1,106 +1,206 @@
-# Global Dev Standards（开箱即用的个人全局开发规范）
+# fuckai-coding — AI 个人全局开发规范与自定义部署套件
 
-面向 AI Coding Agent（原生支持 Antigravity，亦提供跨 Agent 适配设计目标）的全局开发规范模板。采用**「精简常驻 Rule + 按需加载 Skill」**分层架构，低门槛一句话安装，安装过程由 Agent **自动引导询问自定义主目录与个人 Git / GitHub 配置**，拿到信息后自动补完并启用整套规范。
+面向 AI Coding Agent（原生支持 **Antigravity**，同时适配 **Claude Code / Cursor / Codex / Gemini CLI**）的完整个人全局开发规范仓库。
 
----
-
-## 一、一句话零门槛安装（直接发给你的 Agent）
-
-把下面这句话里的 `<仓库地址>` 换成实际 Git 地址，直接发给你的 Agent 即可，**无需提前准备任何参数**：
-
-> 请帮我安装并配置这套全局开发规范：`<仓库地址>`，按仓库里的 `README.md` 自动引导我完成全部设置。
+核心特点：
+- **一句话安装**：复制一句话发给你的 AI，无需手动敲命令。
+- **引导式自定义部署**：安装过程中由 AI 主动探测本机环境，集中询问并帮你配置**自定义工作主路径、Git 账号、GitHub 登录与默认仓库可见性、默认主分支名、子目录名、生效平台与配套插件联动**。
+- **分层按需加载（省 Token）**：采用「精简常驻 Rule + 按需加载 Skill」架构，常驻上下文极短，低频工程流程命中场景才按需展开，减少约 75% 的每轮固定 Token 消耗。
+- **模板与个人实例彻底分离**：仓库只存不含任何私人路径的 `templates/`，安装时在本地渲染生成最终规则与 `config.json`（均被 `.gitignore` 忽略），跨机器/多人复用互不污染。
 
 ---
 
-## 二、Agent 自动引导安装流程（给执行安装的 Agent 阅读）
+## 一、一句话安装（直接发给你的 AI）
 
-> **Agent 必读**：当用户让你安装本仓库时，**不要直接套用硬编码路径，也不要让用户自己敲一堆命令**。请严格按以下 4 步主动引导用户，一步步完成配置：
+把下面这句话原样发给你的 AI Coding Agent 即可开始自动引导部署：
 
-### Step 1：拉取仓库并自动检测环境
+> 请帮我安装并部署开发规范仓库 `https://github.com/qq3273954515/fuckai-coding.git`，严格按照仓库里的 `INSTALL_FOR_AI.md` 检测我的本机环境并引导我完成所有自定义配置。
 
-1. 将本仓库克隆到本地插件目录（若用户使用 Antigravity，先暂存或克隆至待定插件目录；若其他平台，克隆至临时目录以便读取模板）。
-2. 自动静默检测当前环境（不要把探测细节直接甩给用户）：
-   - 操作系统（Windows / macOS / Linux）；
-   - 当前 Agent 平台（Antigravity / Claude Code / Cursor / Codex / Gemini CLI）；
-   - `git` 是否可用、`git config --global user.name` 与 `user.email` 是否已设置；
-   - `gh`（GitHub CLI）是否已安装及 `gh auth status` 是否已登录；
-   - `node` 是否可用（用于运行零依赖渲染脚本 `scripts/apply-config.mjs`）。
-
-### Step 2：用 1 次清晰友好的提问，引导用户补全自定义项
-
-把**缺失或需要用户拍板**的项合并为一次简明提问，每项给出推荐默认值（用户直接回复“默认”或报出自己的路径即可）：
-
-1. **自定义工作主目录（必填）**：所有对话产出与项目将统一归档在该目录的 `chat/` 与 `project/` 下。
-   - 给出默认建议（例如 Windows 推荐 `D:\AI-Workspace`，macOS/Linux 推荐 `~/AI-Workspace`），询问用户想设成哪个目录。
-2. **个人 Git 身份与 GitHub 账号（按检测结果动态引导）**：
-   - 若 `git user.name` / `user.email` 未配置：请用户提供提交代码用的名字和邮箱。
-   - 若 `gh` 未登录：询问是否现在顺便登录个人 GitHub 账号（如同意，引导执行 `gh auth login` 完成浏览器授权；如暂不需要，跳过即可，不影响本地使用）。
-   - 确认日后推送 GitHub 时默认建**私密仓库（Private，推荐）**还是公开仓库（Public）。
-3. **目标生效平台确认**：
-   - 告知已识别到的当前 Agent 平台，确认是否直接注册为全局生效（如用户还用 Claude Code / Cursor 等，可顺带询问是否一并适配）。
-
-### Step 3：自动补完规范与完成配置
-
-拿到用户答复后，**一次性自动完成**：
-
-1. **补全 Git / GitHub 配置**（如用户在 Step 2 选择配置）：
-   - 执行 `git config --global user.name "<姓名>"` 与 `git config --global user.email "<邮箱>"`；
-   - 如用户选择登录 GitHub，协助运行 `gh auth login` 完成授权。
-2. **渲染并补完开发规范**：
-   - 若克隆路径需要放入 `<主目录>/initialization settings/plugins/global-dev-standards`（Antigravity 推荐位置），先将仓库就位。
-   - 运行零依赖补完脚本（从 `templates/` 渲染生成最终 `rules/` 与 `skills/`，自动创建 `<主目录>/chat` 和 `<主目录>/project`，并按需注册到 `~/.gemini/config/plugins.json`）：
-     ```bash
-     node scripts/apply-config.mjs --root "<用户自定义主目录>" --visibility <private|public> --register
-     ```
-   - 若本机无 Node.js：由 Agent 直接读取 `templates/` 下 3 个文件，将 `{{WORKSPACE_ROOT}}` 替换为 `<用户自定义主目录>`、`{{GITHUB_DEFAULT_VISIBILITY}}` 替换为 `私密（Private）` 或 `公开（Public）`，写入 `rules/AGENTS.md`、`skills/project-delivery/SKILL.md`、`skills/openspec-workflow/SKILL.md`，并手动建好 `chat/`、`project/` 目录。
-3. **若为非 Antigravity 平台**：按下方「四、跨 Agent 适配映射」将补完后的规则与技能写入对应平台目录。
-
-### Step 4：自动自检与交付汇报
-
-1. 检查生成的 `rules/AGENTS.md` 与两个 `SKILL.md` 中**无残留 `{{...}}` 占位符**；
-2. 确认 `<主目录>/chat`、`<主目录>/project` 已创建，且插件/规则已注册；
-3. 向用户简明汇报：已设置的主目录、Git/GitHub 状态、生效文件位置，并提醒**新开对话（或重启客户端）即可生效**。
+> **私密仓库提示**：本仓库为私密（Private）仓库。如果当前机器还没登录 GitHub，AI 会在第一步自动引导你执行 `gh auth login` 或使用 SSH / HTTPS 凭据完成授权拉取。
 
 ---
 
-## 三、源码结构与实现目标（供其他 Agent 理解与适配）
+## 二、给 AI 看的安装说明
 
-```text
-global-dev-standards/
-├── README.md                              # 一句话安装入口、Agent 自动引导剧本与架构说明
-├── plugin.json                            # Antigravity 插件元数据
-├── scripts/
-│   └── apply-config.mjs                   # 零依赖模板补完脚本（渲染、建目录、注册、自检）
-└── templates/                             # 规范源码模板（不含任何私人路径，供安装时补完）
-    ├── rules/
-    │   └── AGENTS.md                      # 精简常驻规则模板
-    └── skills/
-        ├── project-delivery/SKILL.md      # 按需技能：目录规范、Git Worktree、SemVer 与交付闭环
-        └── openspec-workflow/SKILL.md     # 按需技能：复杂需求拆解与 OpenSpec 增量规范闭环
+给执行安装的 AI Agent 阅读的完整操作手册已独立放在 **[INSTALL_FOR_AI.md](./INSTALL_FOR_AI.md)**，包含：
+- **Step 0**：私密仓库拉取与权限处理（`gh repo clone` / `git clone`）
+- **Step 1**：静默探测操作系统、Agent 平台、Git 身份、GitHub CLI 登录状态、Node.js 与已装配套插件
+- **Step 2**：把所有允许自定义的项目合并为 **1 次清晰提问**，给出探测值与默认推荐项
+- **Step 3**：自动配置 Git / GitHub、落位插件目录并执行零依赖渲染脚本（附无 Node.js 时的手动替换回退方案）
+- **Step 4**：Antigravity / Claude Code / Cursor / Codex / Gemini CLI 跨平台写入映射
+- **Step 5**：占位符残留检查、目录验证与交付汇报
+
+如果你想手动运行渲染脚本，也可以直接执行：
+
+```bash
+node scripts/apply-config.mjs \
+  --root "D:\AI-Workspace" \
+  --visibility private \
+  --branch master \
+  --chat-dir chat \
+  --project-dir project \
+  --companions none \
+  --register
 ```
 
-### 1. 架构设计目标
+---
 
-- **渐进式加载（Progressive Disclosure）**：只把每轮必须遵守的短规则留在常驻 `AGENTS.md`，将低频、多步操作手册拆成按需加载的 `SKILL.md`，减少约 75% 常驻上下文 Token 消耗。
-- **模板与个人实例分离**：仓库仅存 `templates/`（使用 `{{WORKSPACE_ROOT}}`、`{{GITHUB_DEFAULT_VISIBILITY}}` 占位符），安装后再本地生成 `rules/`、`skills/` 与 `config.json`（均已加入 `.gitignore`），保证多人复用互不污染。
+## 三、允许自定义的配置项目清单
 
-### 2. 五大核心规范目标
+安装过程中 AI 会逐项核对以下自定义项；你可以全部按默认值走，也可以只改自己关心的几项（日后随时可重跑 `apply-config.mjs` 覆盖更新）：
 
-| 模块 | 模板文件 | 核心设计目标 |
-| :--- | :--- | :--- |
-| **边界与反无效忙碌（stop-that-shit）** | `templates/rules/AGENTS.md` | 禁范围蔓延（S）、禁假想加固与吞异常（H）、只读场景禁改文件（I）、状态未变不空转（T）、结论直给（STSS）。 |
-| **UI 与前后端注释隔离** | `templates/rules/AGENTS.md` | 前端保持界面简洁，下发到客户端的文件不留详细注释或业务说明；必要 `why` 注释统一写在后端或仓库文档。 |
-| **沟通对齐与扩展建议** | `templates/rules/AGENTS.md` | 首次涉及专业术语一句话通俗科普、误用简明纠正、模糊处给 2–3 个选项确认；遇高频/外部流程主动推荐 Hook/Skill/MCP/Plugin。 |
-| **产出隔离与 Git 交付闭环** | `templates/skills/project-delivery/SKILL.md` | 非项目对话归档至 `<主目录>/chat/<YYYY-M-D HH：MM>——<主题>/`；项目按 `<主目录>/project/<项目名>/<分支名>/{src,openspec,prompts,tmp,preview,releases}` 组织，配合 `git worktree`、`.gitignore`、SemVer（测试 `0.0.x` → 提交 `0.x.0` → 发布 `1.0.0`）、合规自检脚本与 `releases/*.zip` 不覆盖归档。 |
-| **复杂需求拆解与 OpenSpec** | `templates/skills/openspec-workflow/SKILL.md` | 项目内非平凡变更先拆解方案并写轻量 `openspec/changes/<id>/`（`proposal.md`、`specs/`、`tasks.md`），按 Propose → Apply → Verify & Archive 闭环合并回 `openspec/specs/`；单点小修豁免。 |
+| 编号 | 自定义项目 | 是否必填 | 作用说明 | 默认推荐值 | 生效位置 / 执行方式 |
+| :---: | :--- | :---: | :--- | :--- | :--- |
+| 1 | **工作主目录（`--root`）** | 必填 | 所有非项目聊天产出与工程项目的统一根目录，防止文件散落桌面或临时目录 | Windows：`D:\AI-Workspace`<br>macOS/Linux：`~/AI-Workspace` | 渲染替换 `{{WORKSPACE_ROOT}}`（自动适配 `\` 或 `/` 分隔符），并自动创建下级目录 |
+| 2 | **Git 提交身份（姓名 / 邮箱）** | 推荐 | 本地 `git commit` 使用的作者名与邮箱 | 优先保留本机已有 `git config --global`；缺失时引导填写 | 执行 `git config --global user.name` 与 `user.email` |
+| 3 | **GitHub 账号与 CLI 登录** | 可选 | 用于后续一键建仓、推代码、打 Release 与拉取私密仓 | 自动检测 `gh auth status`；未登录时询问是否授权 | 引导执行 `gh auth login`（跳过不影响纯本地开发） |
+| 4 | **GitHub 默认仓库可见性（`--visibility`）** | 可选 | 新项目首次推送到 GitHub 时的默认权限防误公开 | `private`（私密，强烈推荐）<br>可选 `public` | 渲染替换 `{{GITHUB_DEFAULT_VISIBILITY}}` 写入规则与交付技能 |
+| 5 | **默认主分支名（`--branch`）** | 可选 | 新建项目初始化 Git 仓库与 Worktree 主目录时的分支名 | `master`<br>可选 `main` 等自定义名称 | 渲染替换 `{{DEFAULT_BRANCH}}`，用于 `git init -b` 与版本号前缀 |
+| 6 | **工作区子目录名（`--chat-dir` / `--project-dir`）** | 可选 | 主目录下区分“非项目聊天产出”与“正式工程项目”的两个一级目录名 | `chat` / `project` | 渲染替换 `{{CHAT_DIR}}` / `{{PROJECT_DIR}}` 并自动创建对应目录 |
+| 7 | **目标生效 AI 平台** | 必填 | 决定规则与技能注册到哪些工具（支持同时配置多个） | 自动识别当前对话平台（如 Antigravity） | Antigravity 自动注册 `~/.gemini/config/plugins.json`；其他平台按映射表写入 |
+| 8 | **配套插件联动（`--companions`）** | 可选 | 决定多规范协同条款是否显式联动 `ponytail`、`agy-fast`、`antigravity-sidecar-studio` | 自动探测本机已装插件；未装则填 `none`（生成通用极简表述） | 渲染替换 `{{COMPANION_RULE}}`，避免引用本机不存在的插件 |
+
+> 本地渲染结果会记录在仓库根目录下被 `.gitignore` 忽略的 `config.json` 中，方便随时查看当前生效参数，绝不会被误提交回 Git。
 
 ---
 
-## 四、跨 Agent 适配映射参考
+## 四、完整的开发规范与逐项作用详解
 
-| 目标平台 | 补完后的常驻规则（`rules/AGENTS.md`） | 补完后的按需技能（`skills/*/SKILL.md`） |
+整套规范由 **1 份常驻精简规则（`templates/rules/AGENTS.md`）** + **2 个按需加载技能（`project-delivery`、`openspec-workflow`）** 组成。下面把**每一条规范的具体内容与它到底解决什么问题（详细作用）**全部说清楚。
+
+### 模块 1：产出路径隔离与技能触发锚点（常驻规则 §1）
+
+- **规范内容**：
+  - 所有产出必须落在 `<主目录>` 下：非项目聊天产物进 `<主目录>/<chat>/<YYYY-M-D HH：MM>——<主题>/`，项目进 `<主目录>/<project>/<项目名>/<主分支|分支名>/`。
+  - **在项目目录下新建任何源码、脚本或产物文件前**，必须先读取并遵守 `project-delivery` 技能。
+  - 禁止提交密钥/凭据；未经明确确认，禁止执行 `git reset --hard`、`git push --force` 或更改仓库可见性推送 GitHub。
+  - 复杂/跨模块需求须先读取并遵守 `openspec-workflow` 技能。
+- **详细作用（解决什么痛点）**：
+  - **根治文件乱丢**：防止 AI 把脚本、报告、临时测试文件随手写到桌面、系统临时目录或错误的工作区。
+  - **防止“先写完再搬家”**：把触发点提前到“新增任何文件之前”，避免 AI 先把目录建歪了、代码写散了，事后再来回迁移。
+  - **守住 Git 与安全红线**：硬性拦住误推 `.env`/API Key、误建公开仓库以及破坏远端提交历史的危险操作。
+
+### 模块 2：反无效忙碌与边界守则 `stop-that-shit`（常驻规则 §2）
+
+专门治 AI 写代码时最常见的 5 种“看似很努力、实则在添乱”的毛病：
+
+| 守则 | 规范内容 | 详细作用（解决什么痛点） |
 | :--- | :--- | :--- |
-| **Antigravity** | 插件目录内 `rules/AGENTS.md` + 注册 `plugins.json` | 插件目录内 `skills/*/SKILL.md`（自动发现） |
-| **Claude Code** | 写入 `~/.claude/CLAUDE.md` 或项目 `CLAUDE.md` | 放入 `~/.claude/skills/<name>/SKILL.md` 或 `.claude/commands/` |
-| **Cursor** | 放入 `.cursor/rules/global-dev-standards.mdc`（`alwaysApply: true`） | 放入 `.cursor/rules/<name>.mdc`（按 `description` 智能触发） |
-| **Codex / Gemini CLI** | 写入 `~/.codex/AGENTS.md` / `~/.gemini/GEMINI.md` | 放入对应 `skills/` 目录或作为按需引用的 runbook 文档 |
+| **S — 禁范围蔓延（Scope）** | 只补全本次需求必需的调用方、迁移与测试；不顺手重构无关代码，不加当前没人要的扩展点。 | 防止让 AI 修一个小 Bug，结果顺手改了十几个无关文件、顺便“优化架构”引入新 Bug。 |
+| **H — 禁假想加固（Hardening）** | 不写无人读取的防御校验或假想兼容层；错误处理必须针对真实问题并明确拒绝/恢复/诊断，严禁吞异常或伪报成功。 | 防止 AI 写一堆没用的 `if` 兜底代码增加维护负担，同时杜绝 `try { ... } catch {}` 静默吞报错让线上问题无从排查。 |
+| **I — 严守意图边界（Intent）** | 只读审查、分析、解释或提问时只给结论，**未经明确授权严禁修改文件**。 | 防止你只是问“这段代码有什么问题”，AI 直接自作主张把你代码改了。 |
+| **T — 禁任务空转（Thrashing）** | 代码与验收条件没有变化时，不重复读取同一文件、不反复重跑同一测试或无意义自查。 | 防止 AI 陷入死循环或反复确认，白白消耗时间与 Token。 |
+| **STSS — 精简表达** | 结论直给、去掉寒暄与机械复述，但保留影响决策的前提、必要风险说明与末尾 1–2 行未检查项/风险简报。 | 让回复一眼看懂重点，不被几屏废话淹没，同时不隐瞒未验证的风险点。 |
+
+### 模块 3：UI 设计与前后端注释隔离（常驻规则 §3）
+
+- **规范内容**：
+  - **前端保持精简**：UI 只展示用户真正需要的信息与操作，不做多余装饰控件；HTML/模板、JSX/Vue、CSS、前端 JS/TS 等下发到客户端的文件中**不写详细注释、业务逻辑说明或内部实现细节**。
+  - **注释归位后端**：必要的业务规则、接口约束或解释“为什么这样写（why）”的注释统一写在后端代码或仅留仓库的文档中，保持一行极简。
+- **详细作用（解决什么痛点）**：
+  - **防前端信息泄露**：客户端代码对浏览器完全透明，去掉前端文件里的详细业务注释可防止直接暴露内部规则、边界条件或设计意图。
+  - **防止 AI 给 UI 过度堆料**：避免 AI 生成的页面塞满花哨无用的提示条、说明文案与多余按钮，同时避免前端源码被长篇“教学式废话注释”污染。
+
+### 模块 4：沟通协作与主动建议（常驻规则 §4）
+
+- **规范内容**：
+  - **专业术语科普与纠偏**：首次涉及或需求映射到专业术语（如 DOM、Modal、Drawer、Popover、Toast、Skeleton 等）时，用**一句话通俗解释**其名称与作用；用户术语用偏时简明温和地纠正。
+  - **模糊处提问推进**：需求、交互或视觉边界不明确时不擅自拍板，给出 **2–3 个带通俗说明的选项**确认后再动手。
+  - **扩展机制推荐**：遇到重复流程、固定触发或外部系统对接且存在更快、更省 Token、效果更好的方案时，用 1–2 句话推荐 **Hook（确定性事件拦截）/ Skill（按需工作流）/ MCP（外部或批处理连接）/ Plugin（打包复用）**，经确认后再实施；一次性简单任务不强推。
+- **详细作用（解决什么痛点）**：
+  - **降低非全栈沟通门槛**：让你边做项目边顺手听懂前后端与工程术语，不再被黑话卡住。
+  - **避免 AI 瞎猜导致大面积返工**：需求有歧义时先花 10 秒对齐选项，比 AI 猜错方向写 300 行再推倒重来快得多。
+  - **沉淀长期提效资产**：把高频重复活升级成自动化工具（Hook/Skill/MCP），但克制不乱推销。
+
+### 模块 5：多规范协同与冲突裁决（常驻规则 §5）
+
+- **规范内容**：定义 4 层优先级顺序：
+  1. 意图与安全底线最高优先（`stop-that-shit` I/H 与数据防丢失/安全边界不可削减）；
+  2. 路径与版本规则以 `project-delivery` 为准；`openspec/` 归项目分支根目录并由 Git 追踪；
+  3. 规模分流：复杂项目变更走 `openspec-workflow`，实际编码仍遵守最小完整改动；
+  4. 配套工具协同：根据安装时选择的 `--companions` 自动对接 `ponytail` / `agy-fast` / `antigravity-sidecar-studio` 或采用通用高效策略。
+- **详细作用（解决什么痛点）**：
+  - **防止多套规则打架**：装了多个插件或规则时，AI 不会因为“一边要求极简、一边要求写文档”而精神分裂，每条冲突都有明确裁决顺序。
+
+### 模块 6：按需技能 `project-delivery` — 工程化目录、Git Worktree、SemVer 与交付闭环
+
+仅在涉及目录创建、项目初始化、分支管理、版本提交、打包交付或推送 GitHub 时自动加载。
+
+#### 6.1 两种场景的目录规范与每个文件夹的作用
+
+1. **非项目聊天式对话**：`<主目录>/<chat>/<YYYY-M-D HH：MM>——<主题>/`
+   - **作用**：调研报告、临时脚本、单次分析等不需要 Git 版本管理的产出按“时间——主题”自动归档；时间冒号强制用**全角冒号 `：`**，确保 Windows 路径完全合法。
+2. **项目式对话（方案 B 工程化三级结构）**：`<主目录>/<project>/<项目名>/<分支名>/`
+   - `src/` & `tests/`（进 Git）：业务源码、前端界面、构建脚本与单元测试统一收拢，保持项目根目录整洁。
+   - `openspec/`（进 Git）：工程规范与需求演进（与 `prompts/` 职责分离，不双份维护）。
+   - `prompts/`（进 Git，超大二进制单条忽略）：存放你提供的原始需求素材、样本数据与参考提示词。
+   - `tmp/`（不进 Git）：过程草稿与临时文件，随时可清空。
+   - `preview/`（不进 Git）：当前最新可运行测试版；构建脚本**直接输出至此**，避免根目录多出冗余 `dist/` 或 `build/`。
+   - `releases/`（不进 Git）：历史正式交付 `.zip` 归档，文件名带版本号且**永不覆盖旧版**，随时可回滚任意历史交付物。
+
+#### 6.2 Git Worktree 多分支并行工作流与 `.gitignore` 底线
+
+- **做法**：主分支在 `<项目名>/<主分支>/` 执行 `git init -b <主分支>`；子分支通过 `git worktree add ../<分支名> -b <分支名>` 建为平级独立文件夹，并补齐规范目录；合并清理前先核对未跟踪目录无待留存文件。
+- **详细作用**：不同功能分支天然物理隔离，你可以同时开多个 AI 会话并行开发不同分支，彻底告别 `git stash` 和切分支引发的构建缓存冲突。
+- **`.gitignore` 强制 5 条规则**：`tmp/`、`preview/`、`releases/`、`.env`、`*.local`，防脏文件与敏感密钥进入 Git 历史。
+
+#### 6.3 SemVer + 分支名三段式版本号递进
+
+| 阶段 | 版本格式 | 触发条件 | 详细作用 |
+| :--- | :--- | :--- | :--- |
+| **本地测试迭代** | `<分支名>-v0.0.1` → `v0.0.2` … | 开发过程中的每次测试调整 | 清晰区分本地迭代小版本 |
+| **确认提交/交付** | `<分支名>-v0.1.0` → `v0.2.0` … | **仅当用户明确说“提交/交付”时**进位（禁止 AI 擅自提前打 `0.x.0`） | 明确标记里程碑，同步触发 `releases/*.zip` 归档与合规自检 |
+| **推送 GitHub 发布** | `v1.0.0` | 用户明确确认推送及发布渠道（正式版主分支 / 测试版 `preview` 分支） | 严格区分本地开发版与对外/远端发布版，默认私密防误泄露 |
+
+#### 6.4 交付闭环与合规自检脚本（`check-project.mjs`）
+
+- 确认提交时自动走 5 步闭环：归档未完成的 `openspec/changes` → 按规则 `git commit` + `git tag` → 打包 `releases/<项目名>-<版本>.zip` → 运行 `check-project.mjs` 校验 4 个规范目录、`.gitignore` 5 条必备规则、是否残留冗余 `dist/`/`build/` 或空置 `preview/` → 按需推送 GitHub。
+- **详细作用**：用确定性脚本替代人工肉眼核对，确保每个交付项目目录规整、零密钥泄露、归档完整。
+
+### 模块 7：按需技能 `openspec-workflow` — 复杂需求拆解与增量规范驱动开发
+
+参考 [Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec)，仅在项目内的**非平凡变更**（新功能、跨模块改造、接口/架构调整、多步骤复杂需求）时触发。
+
+- **明确豁免边界**：单文件小修、文案微调、明确单点 Bug、只读审查问答以及非项目 `chat/` 对话**全部豁免**，不搞形式主义。
+- **三步闭环（Propose → Apply → Verify & Archive）**：
+  1. **Propose（先拆解再写码）**：在 `openspec/changes/<change-id>/` 下创建轻量的 `proposal.md`（目的/范围/非目标）、`specs/`（只写 `ADDED` / `MODIFIED` / `REMOVED` 增量）、`tasks.md`（可执行步骤清单），先与你对齐方案和取舍。
+  2. **Apply（分步实现与勾选）**：确认后再按任务逐阶段编码验证，完成一项勾选一项。
+  3. **Verify & Archive（验收合并归档）**：核对实现与规范一致后，将变更移入 `openspec/changes/archive/YYYY-MM-DD-<change-id>/`，并将增量合并回权威规范 `openspec/specs/`。
+- **详细作用（解决什么痛点）**：
+  - **防止 AI 面对大需求蒙头乱写**：强迫先把边界、取舍和步骤摊开确认，大幅降低架构漂移和整片返工。
+  - **沉淀可版本化的项目说明书**：每次功能演进都自动更新 `openspec/specs/`，以后新开对话或换新 AI 接手项目时，看一眼 `openspec/specs/` 就能秒懂全貌。
+
+---
+
+## 五、仓库目录结构
+
+```text
+fuckai-coding/
+├── README.md                                              # 完整规范详解、一句话安装入口与自定义配置总览
+├── INSTALL_FOR_AI.md                                      # 给 AI 看的引导式自动部署操作剧本
+├── plugin.json                                            # Antigravity 插件元数据
+├── scripts/
+│   └── apply-config.mjs                                   # 零依赖模板渲染、目录初始化、插件注册与自测脚本
+└── templates/                                             # 纯净模板（不含私人路径，安装后渲染到本地）
+    ├── rules/
+    │   └── AGENTS.md                                      # 常驻精简规则模板
+    └── skills/
+        ├── project-delivery/
+        │   ├── SKILL.md                                   # 路径、Git Worktree、SemVer 与交付闭环技能模板
+        │   └── scripts/check-project.mjs                  # 项目目录与 .gitignore 合规自检脚本
+        └── openspec-workflow/
+            └── SKILL.md                                   # 复杂需求拆解与 OpenSpec 增量规范技能模板
+```
+
+---
+
+## 六、跨 Agent 平台支持概览
+
+| 平台 | 生效方式 |
+| :--- | :--- |
+| **Antigravity** | 原生插件目录加载（`rules/AGENTS.md` + `skills/*/SKILL.md`）+ 自动注册 `~/.gemini/config/plugins.json` |
+| **Claude Code** | 规则写入 `~/.claude/CLAUDE.md`，技能写入 `~/.claude/skills/<name>/SKILL.md` |
+| **Cursor** | 规则写入 `.cursor/rules/fuckai-coding.mdc`（`alwaysApply: true`），技能写入 `.cursor/rules/<name>.mdc` |
+| **Codex / Gemini CLI** | 规则写入 `~/.codex/AGENTS.md` 或 `~/.gemini/GEMINI.md`，技能放入对应 `skills/` 目录 |
+
+具体写入步骤与回退策略见 [INSTALL_FOR_AI.md](./INSTALL_FOR_AI.md)。

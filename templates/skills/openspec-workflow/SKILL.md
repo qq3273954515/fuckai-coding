@@ -1,7 +1,7 @@
 ---
 name: openspec-workflow
 description: >-
-  当在 {{WORKSPACE_ROOT}}\project\ 下进行非平凡变更（新功能、跨模块改造、接口/架构调整、多步骤复杂需求）需要拆解方案、编写 openspec 增量规范或验收归档 openspec/changes 时，使用本技能。单文件小修、文案微调、明确单点 Bug、只读审查及非项目对话不使用本技能。
+  当在 {{WORKSPACE_ROOT}}{{SEP}}{{PROJECT_DIR}}{{SEP}} 下进行非平凡变更（新功能、跨模块改造、接口/架构调整、多步骤复杂需求）需要拆解方案、编写 openspec 增量规范或验收归档 openspec/changes 时，使用本技能。单文件小修、文案微调、明确单点 Bug、只读审查及非项目对话不使用本技能。
 ---
 
 # 复杂需求拆解与 OpenSpec 规范驱动开发
@@ -10,8 +10,8 @@ description: >-
 
 ## 1. 适用边界
 
-- **启用**：`{{WORKSPACE_ROOT}}\project\` 下的**非平凡变更**（新功能、跨模块改造、接口/架构调整、多步骤或存在多条技术路径的复杂需求）。
-- **豁免**：单文件小修、配置/文案微调、明确的单点 Bug 修复、纯只读审查/问答，以及 `{{WORKSPACE_ROOT}}\chat\` 非项目对话——直接按 `ponytail` 最小改动一次完成。
+- **启用**：`{{WORKSPACE_ROOT}}{{SEP}}{{PROJECT_DIR}}{{SEP}}` 下的**非平凡变更**（新功能、跨模块改造、接口/架构调整、多步骤或存在多条技术路径的复杂需求）。
+- **豁免**：单文件小修、配置/文案微调、明确的单点 Bug 修复、纯只读审查/问答，以及 `{{WORKSPACE_ROOT}}{{SEP}}{{CHAT_DIR}}{{SEP}}` 非项目对话——直接按最小完整改动一次完成。
 
 ## 2. 复杂需求拆解与分步推进
 
@@ -32,5 +32,5 @@ description: >-
 ## 4. 执行闭环（Propose → Apply → Verify & Archive）
 
 1. **Propose**：创建 `openspec/changes/<change-id>/`，补全 `proposal.md`、`specs/` 与 `tasks.md`，与用户对齐方案。
-2. **Apply**：严格按规范边界与 `ponytail` 极简原则逐阶段实现，完成一项勾选一项 `tasks.md`。
+2. **Apply**：严格按规范边界与最小改动原则逐阶段实现，完成一项勾选一项 `tasks.md`。
 3. **Verify & Archive**：校验代码与规范一致后，将变更目录移入 `openspec/changes/archive/YYYY-MM-DD-<change-id>/`，并将增量规范合并回 `openspec/specs/`。

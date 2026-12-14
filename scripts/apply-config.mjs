@@ -19,11 +19,48 @@ function normalizeRoot(input) {
   return trimmed.replace(/[\\/]+$/, '');
 }
 
+function expandHome(p) {
+  if (p === '~') return os.homedir();
+  if (p.startsWith('~/') || p.startsWith('~\\')) return path.join(os.homedir(), p.slice(2));
+  return p;
+}
+
+function detectSep(workspaceRoot) {
+  return /^[A-Za-z]:/.test(workspaceRoot) || workspaceRoot.includes('\\') ? '\\' : '/';
+}
+
+function normalizeName(input, flagName, fallback) {
+  const value = String(input ?? fallback).trim();
+  if (!value || /[\\/\s]/.test(value)) {
+    throw new Error(`${flagName} 不能包含斜杠或空格: ${value}`);
+  }
+  return value;
+}
+
 function formatVisibility(v) {
   const key = String(v ?? 'private').trim().toLowerCase();
   if (key === 'private') return '私密（Private）';
   if (key === 'public') return '公开（Public）';
   throw new Error(`不支持的 --visibility 值: ${v}（仅支持 private 或 public）`);
+}
+
+function parseCompanions(input) {
+  const raw = String(input ?? 'none').trim().toLowerCase();
+  if (!raw || raw === 'none') return [];
+  return [...new Set(raw.split(',').map((s) => s.trim()).filter(Boolean))];
+}
+
+function formatCompanionRule(companions) {
+  const parts = [];
+  if (companions.includes('ponytail')) parts.push('编码极简与审查遵循 `ponytail`');
+  if (companions.includes('agy-fast')) parts.push('工具调用按 `agy-fast` 批处理路由');
+  if (companions.includes('sidecar-studio') || companions.includes('antigravity-sidecar-studio')) {
+    parts.push('文档预览按 `antigravity-sidecar-studio` 附链接');
+  }
+  if (!parts.length) {
+    return '优先选用当前平台最高效的批量读写与只读检索工具；保持代码最小完整改动，不引入未要求的外围封装。';
+  }
+  return `${parts.join('，')}。`;
 }
 
 function renderTemplate(content, vars) {
@@ -47,19 +84,40 @@ function mergePluginsConfig(existing, pluginsParentDir) {
 }
 
 function parseArgs(argv) {
-  const opts = { root: null, visibility: 'private', register: false, initDirs: true, dryRun: false, selfTest: false };
+  const opts = {
+    root: null,
+    visibility: 'private',
+    branch: 'master',
+    chatDir: 'chat',
+    projectDir: 'project',
+    companions: 'none',
+    register: false,
+    initDirs: true,
+    dryRun: false,
+    selfTest: false,
+  };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--root') opts.root = argv[++i];
     else if (arg.startsWith('--root=')) opts.root = arg.slice('--root='.length);
     else if (arg === '--visibility') opts.visibility = argv[++i];
     else if (arg.startsWith('--visibility=')) opts.visibility = arg.slice('--visibility='.length);
+    else if (arg === '--branch') opts.branch = argv[++i];
+    else if (arg.startsWith('--branch=')) opts.branch = arg.slice('--branch='.length);
+    else if (arg === '--chat-dir') opts.chatDir = argv[++i];
+    else if (arg.startsWith('--chat-dir=')) opts.chatDir = arg.slice('--chat-dir='.length);
+    else if (arg === '--project-dir') opts.projectDir = argv[++i];
+    else if (arg.startsWith('--project-dir=')) opts.projectDir = arg.slice('--project-dir='.length);
+    else if (arg === '--companions') opts.companions = argv[++i];
+    else if (arg.startsWith('--companions=')) opts.companions = arg.slice('--companions='.length);
     else if (arg === '--register') opts.register = true;
     else if (arg === '--no-init-dirs') opts.initDirs = false;
     else if (arg === '--dry-run') opts.dryRun = true;
     else if (arg === '--self-test') opts.selfTest = true;
     else if (arg === '-h' || arg === '--help') {
-      console.log('用法: node scripts/apply-config.mjs --root "<自定义主目录>" [--visibility private|public] [--register] [--no-init-dirs] [--dry-run] [--self-test]');
+      console.log(
+        '用法: node scripts/apply-config.mjs --root "<自定义主目录>" [--visibility private|public] [--branch master|main] [--chat-dir chat] [--project-dir project] [--companions none|ponytail,agy-fast,sidecar-studio] [--register] [--no-init-dirs] [--dry-run] [--self-test]',
+      );
       process.exit(0);
     } else {
       throw new Error(`未知参数: ${arg}`);
@@ -70,13 +128,24 @@ function parseArgs(argv) {
 
 function runSelfTest() {
   assert.equal(normalizeRoot('E:\\MyAI\\'), 'E:\\MyAI');
+  assert.equal(detectSep('E:\\MyAI'), '\\');
+  assert.equal(detectSep('~/AI-Workspace'), '/');
+  assert.equal(normalizeName('main', '--branch', 'master'), 'main');
+  assert.throws(() => normalizeName('bad/name', '--branch', 'master'));
   assert.equal(formatVisibility('private'), '私密（Private）');
   assert.equal(formatVisibility('public'), '公开（Public）');
-  const rendered = renderTemplate('路径 {{WORKSPACE_ROOT}}\\chat\\，默认{{GITHUB_DEFAULT_VISIBILITY}}', {
-    WORKSPACE_ROOT: 'E:\\MyAI',
+  assert.deepEqual(parseCompanions('ponytail, agy-fast, ponytail'), ['ponytail', 'agy-fast']);
+  assert.deepEqual(parseCompanions('none'), []);
+  assert.match(formatCompanionRule(['ponytail', 'agy-fast']), /ponytail.*agy-fast/);
+  assert.match(formatCompanionRule([]), /最小完整改动/);
+  const rendered = renderTemplate('路径 {{WORKSPACE_ROOT}}{{SEP}}{{CHAT_DIR}}{{SEP}}，分支 {{DEFAULT_BRANCH}}，默认{{GITHUB_DEFAULT_VISIBILITY}}', {
+    WORKSPACE_ROOT: '~/AI-Workspace',
+    SEP: '/',
+    CHAT_DIR: 'notes',
+    DEFAULT_BRANCH: 'main',
     GITHUB_DEFAULT_VISIBILITY: '私密（Private）',
   });
-  assert.equal(rendered, '路径 E:\\MyAI\\chat\\，默认私密（Private）');
+  assert.equal(rendered, '路径 ~/AI-Workspace/notes/，分支 main，默认私密（Private）');
   assert.throws(() => renderTemplate('残留 {{UNKNOWN_KEY}}', {}));
   const merged1 = mergePluginsConfig({}, 'E:\\MyAI\\plugins');
   const merged2 = mergePluginsConfig(merged1, 'e:/myai/plugins/');
@@ -89,10 +158,20 @@ function main() {
   if (opts.selfTest) return runSelfTest();
 
   const workspaceRoot = normalizeRoot(opts.root);
+  const sep = detectSep(workspaceRoot);
+  const chatDir = normalizeName(opts.chatDir, '--chat-dir', 'chat');
+  const projectDir = normalizeName(opts.projectDir, '--project-dir', 'project');
+  const defaultBranch = normalizeName(opts.branch, '--branch', 'master');
   const visibilityLabel = formatVisibility(opts.visibility);
+  const companions = parseCompanions(opts.companions);
   const vars = {
     WORKSPACE_ROOT: workspaceRoot,
+    SEP: sep,
+    CHAT_DIR: chatDir,
+    PROJECT_DIR: projectDir,
+    DEFAULT_BRANCH: defaultBranch,
     GITHUB_DEFAULT_VISIBILITY: visibilityLabel,
+    COMPANION_RULE: formatCompanionRule(companions),
   };
 
   for (const rel of TEMPLATE_FILES) {
@@ -107,13 +186,21 @@ function main() {
   }
 
   const configPath = path.join(PLUGIN_DIR, 'config.json');
-  const configData = { workspaceRoot, githubDefaultVisibility: opts.visibility.toLowerCase() };
+  const configData = {
+    workspaceRoot,
+    chatDir,
+    projectDir,
+    defaultBranch,
+    githubDefaultVisibility: opts.visibility.toLowerCase(),
+    companions,
+  };
   if (!opts.dryRun) fs.writeFileSync(configPath, JSON.stringify(configData, null, 2) + '\n', 'utf8');
   console.log(`${opts.dryRun ? '[dry-run] ' : ''}wrote config.json (${workspaceRoot})`);
 
   if (opts.initDirs) {
-    for (const sub of ['chat', 'project']) {
-      const dir = path.join(workspaceRoot, sub);
+    const resolvedRoot = expandHome(workspaceRoot);
+    for (const sub of [chatDir, projectDir]) {
+      const dir = path.join(resolvedRoot, sub);
       if (!fs.existsSync(dir)) {
         if (!opts.dryRun) fs.mkdirSync(dir, { recursive: true });
         console.log(`${opts.dryRun ? '[dry-run] ' : ''}created ${dir}`);
