@@ -52,15 +52,17 @@ function parseCompanions(input) {
 
 function formatCompanionRule(companions) {
   const parts = [];
-  if (companions.includes('ponytail')) parts.push('编码极简与审查遵循 `ponytail`');
+  if (companions.includes('ponytail')) {
+    parts.push('深度审查/审计/技术债盘点可按需调用 `ponytail` 技能（核心极简编码规则已整合至本规范 §2，无需重复叠加常驻规则）');
+  }
   if (companions.includes('agy-fast')) parts.push('工具调用按 `agy-fast` 批处理路由');
   if (companions.includes('sidecar-studio') || companions.includes('antigravity-sidecar-studio')) {
     parts.push('文档预览按 `antigravity-sidecar-studio` 附链接');
   }
   if (!parts.length) {
-    return '优先选用当前平台最高效的批量读写与只读检索工具；保持代码最小完整改动，不引入未要求的外围封装。';
+    return '优先选用当前平台最高效的批量读写与只读检索工具；核心极简编码原则已内置于本规范 §2。';
   }
-  return `${parts.join('，')}。`;
+  return `${parts.join('；')}。`;
 }
 
 function renderTemplate(content, vars) {
@@ -137,7 +139,7 @@ function runSelfTest() {
   assert.deepEqual(parseCompanions('ponytail, agy-fast, ponytail'), ['ponytail', 'agy-fast']);
   assert.deepEqual(parseCompanions('none'), []);
   assert.match(formatCompanionRule(['ponytail', 'agy-fast']), /ponytail.*agy-fast/);
-  assert.match(formatCompanionRule([]), /最小完整改动/);
+  assert.match(formatCompanionRule([]), /内置于本规范/);
   const rendered = renderTemplate('路径 {{WORKSPACE_ROOT}}{{SEP}}{{CHAT_DIR}}{{SEP}}，分支 {{DEFAULT_BRANCH}}，默认{{GITHUB_DEFAULT_VISIBILITY}}', {
     WORKSPACE_ROOT: '~/AI-Workspace',
     SEP: '/',

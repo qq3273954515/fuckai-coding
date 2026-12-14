@@ -61,8 +61,9 @@
 6. **目标生效 AI 平台**
    - 展示已识别的当前平台，确认是否注册为全局生效；并询问是否顺便同步适配其他常用工具（如 Claude Code / Cursor / Codex / Gemini CLI）。
 7. **配套插件联动（`--companions`）**
-   - 若探测到已安装 `ponytail` / `agy-fast` / `antigravity-sidecar-studio`：默认开启对应联动；
-   - 若未安装：默认 `none`（自动使用通用精简协同文案，不引入失效引用）。
+   - 说明：核心极简编码铁律（原 `ponytail` 精华）已去重内置于本规范，无需额外安装即可生效。
+   - 若探测到已安装 `agy-fast` / `antigravity-sidecar-studio` / `ponytail`（按需审查技能）：默认开启对应协同引用；
+   - 若均未安装：默认 `none`（自动使用通用精简协同文案，不引入失效引用）。
 
 > **交互原则**：如果用户偏好极简回复，不要反复追问非必填项；未明确修改的选填项一律采用推荐默认值。
 
@@ -122,7 +123,7 @@ node scripts/apply-config.mjs \
 | `{{PROJECT_DIR}}` | 用户确认的项目目录名（默认 `project`） |
 | `{{DEFAULT_BRANCH}}` | 用户确认的默认主分支名（默认 `master`） |
 | `{{GITHUB_DEFAULT_VISIBILITY}}` | `私密（Private）` 或 `公开（Public）` |
-| `{{COMPANION_RULE}}` | 根据已装配套插件拼接协同说明；未装则填：`优先选用当前平台最高效的批量读写与只读检索工具；保持代码最小完整改动，不引入未要求的外围封装。` |
+| `{{COMPANION_RULE}}` | 根据已装配套插件拼接协同说明；未装则填：`优先选用当前平台最高效的批量读写与只读检索工具；核心极简编码原则已内置于本规范 §2。` |
 
 同时手动创建 `<主目录>/<chatDir>` 与 `<主目录>/<projectDir>`，并按需手动更新 `~/.gemini/config/plugins.json`。
 
