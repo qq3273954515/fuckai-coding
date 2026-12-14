@@ -1,0 +1,11 @@
+{
+  "name": "code-review-kit",
+  "displayName": "Code Review Kit",
+  "description": "纯按需代码审查（/code-review）、全仓体检（/code-audit）与技术债盘点（/tech-debt）插件：零常驻规则、无冲突，提取并适配自 Ponytail。",
+  "version": "1.0.0",
+  "suggestedPrompts": [
+    "/code-review",
+    "/code-audit",
+    "/tech-debt"
+  ]
+}
