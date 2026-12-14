@@ -53,7 +53,9 @@ function parseCompanions(input) {
 
 function formatCompanionRule(companions) {
   const parts = [];
-  if (companions.includes('ponytail')) {
+  if (companions.includes('code-review-kit')) {
+    parts.push('深度审查/全仓审计/技术债盘点按需调用 `code-review-kit`（`/code-review`、`/code-audit`、`/tech-debt`，零常驻规则冲突）');
+  } else if (companions.includes('ponytail')) {
     parts.push('深度审查/审计/技术债盘点可按需调用 `ponytail` 技能（核心极简编码规则已整合至本规范 §2，无需重复叠加常驻规则）');
   }
   if (companions.includes('agy-fast')) parts.push('工具调用按 `agy-fast` 批处理路由');
@@ -119,7 +121,7 @@ function parseArgs(argv) {
     else if (arg === '--self-test') opts.selfTest = true;
     else if (arg === '-h' || arg === '--help') {
       console.log(
-        '用法: node scripts/apply-config.mjs --root "<自定义主目录>" [--visibility private|public] [--branch master|main] [--chat-dir chat] [--project-dir project] [--companions none|ponytail,agy-fast,sidecar-studio] [--register] [--no-init-dirs] [--dry-run] [--self-test]',
+        '用法: node scripts/apply-config.mjs --root "<自定义主目录>" [--visibility private|public] [--branch master|main] [--chat-dir chat] [--project-dir project] [--companions none|code-review-kit,agy-fast,sidecar-studio] [--register] [--no-init-dirs] [--dry-run] [--self-test]',
       );
       process.exit(0);
     } else {
@@ -139,6 +141,7 @@ function runSelfTest() {
   assert.equal(formatVisibility('public'), '公开（Public）');
   assert.deepEqual(parseCompanions('ponytail, agy-fast, ponytail'), ['ponytail', 'agy-fast']);
   assert.deepEqual(parseCompanions('none'), []);
+  assert.match(formatCompanionRule(['code-review-kit', 'agy-fast']), /code-review-kit.*agy-fast/);
   assert.match(formatCompanionRule(['ponytail', 'agy-fast']), /ponytail.*agy-fast/);
   assert.match(formatCompanionRule([]), /内置于本规范/);
   const rendered = renderTemplate('路径 {{WORKSPACE_ROOT}}{{SEP}}{{CHAT_DIR}}{{SEP}}，分支 {{DEFAULT_BRANCH}}，默认{{GITHUB_DEFAULT_VISIBILITY}}', {

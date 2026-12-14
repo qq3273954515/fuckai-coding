@@ -10,8 +10,11 @@
 
 ## Step 0：拉取仓库（兼容私密仓库权限）
 
-1. 若你尚未在本地看到本仓库文件，先确定暂存/克隆位置（可先克隆到临时目录，待 Step 2 拿到用户自定义主目录后再移动到位）。
-2. 因为本仓库默认是**私密仓库**，按以下优先级拉取：
+1. 若你尚未在本地看到本仓库文件，先确定暂存/克隆位置（可先克隆 `master` 分支到临时目录，待 Step 2 拿到用户自定义主目录后再把 `master` 与 `code-review-kit` 两个分支一并落位）。
+2. 本仓库包含两个分支：
+   - `master`：全局开发规范主插件（`fuckai-coding`）
+   - `code-review-kit`：配套纯按需只读审查插件（`/code-review`、`/code-audit`、`/tech-debt`，无常驻规则，零 Token 冲突）
+3. 因为本仓库默认是**私密仓库**，按以下优先级拉取：
    - 优先检查 `gh auth status`：若已登录且有权限，直接执行 `gh repo clone qq3273954515/fuckai-coding <目标目录>`；
    - 否则尝试 `git clone https://github.com/qq3273954515/fuckai-coding.git <目标目录>`（或 SSH 地址）；
    - 若拉取返回认证失败（401 / 403 / Repository not found），**暂停并友好引导用户先完成登录**：运行 `gh auth login` 或配置 SSH Key / Personal Access Token，授权完成后继续。
@@ -60,10 +63,10 @@
    - 推荐默认：非项目聊天目录 `chat`，项目目录 `project`（如无特殊偏好直接默认即可）。
 6. **目标生效 AI 平台**
    - 展示已识别的当前平台，确认是否注册为全局生效；并询问是否顺便同步适配其他常用工具（如 Claude Code / Cursor / Codex / Gemini CLI）。
-7. **配套插件联动（`--companions`）**
-   - 说明：核心极简编码铁律（原 `ponytail` 精华）已去重内置于本规范，无需额外安装即可生效。
-   - 若探测到已安装 `agy-fast` / `antigravity-sidecar-studio` / `ponytail`（按需审查技能）：默认开启对应协同引用；
-   - 若均未安装：默认 `none`（自动使用通用精简协同文案，不引入失效引用）。
+7. **配套审查插件 `code-review-kit` 与工具联动（`--companions`）**
+   - 说明：核心极简编码铁律已内置于本规范；同仓库的 `code-review-kit` 分支提供 `/code-review`、`/code-audit`、`/tech-debt` 三个按需只读技能（零常驻规则、无冲突）。
+   - **默认推荐**：询问用户是否**一并安装 `code-review-kit`（推荐：是）**；
+   - 若同时探测到本机已安装 `agy-fast` / `antigravity-sidecar-studio`，默认一并加入 `--companions`；若均未安装且跳过 `code-review-kit` 则填 `none`。
 
 > **交互原则**：如果用户偏好极简回复，不要反复追问非必填项；未明确修改的选填项一律采用推荐默认值。
 
@@ -82,15 +85,20 @@ git config --global user.email "<用户确认的邮箱>"
 
 - 如用户在 Step 2 选择现在登录 GitHub，协助引导执行 `gh auth login` 完成浏览器授权。
 
-### 3.2 插件目录就位（Antigravity 推荐路径）
+### 3.2 插件目录就位（同时安装 `fuckai-coding` 与 `code-review-kit`）
 
-- 若目标平台包含 **Antigravity**，建议将本仓库放在：
-  `<用户自定义主目录>/initialization settings/plugins/fuckai-coding`（或用户指定的统一插件目录下）。
-- 若目标平台仅为其他 Agent（如 Claude Code / Cursor），可直接保留在用户指定目录或临时目录，完成渲染与拷贝即可。
+- 若目标平台包含 **Antigravity**，建议将两个插件并列放在统一插件目录下：
+  - 主规范（`master` 分支）：`<用户自定义主目录>/initialization settings/plugins/fuckai-coding`
+  - 审查插件（`code-review-kit` 分支，如用户在 Step 2 未取消）：
+    ```bash
+    git clone -b code-review-kit --single-branch https://github.com/qq3273954515/fuckai-coding.git "<插件父目录>/code-review-kit"
+    ```
+    （如本机使用 `gh` 认证，等价命令为 `gh repo clone qq3273954515/fuckai-coding "<插件父目录>/code-review-kit" -- -b code-review-kit --single-branch`）
+- 若目标平台仅为其他 Agent（如 Claude Code / Cursor），同样可拉取 `code-review-kit` 分支到临时目录，在 Step 4 一并拷贝其 3 个审查技能。
 
 ### 3.3 运行零依赖渲染脚本（推荐）
 
-进入仓库根目录执行（按用户在 Step 2 的选择传入对应参数）：
+进入主规范仓库根目录执行（按用户在 Step 2 的选择传入对应参数；安装 `code-review-kit` 时在 `--companions` 中包含 `code-review-kit`）：
 
 ```bash
 node scripts/apply-config.mjs \
@@ -99,12 +107,12 @@ node scripts/apply-config.mjs \
   --branch <master|main> \
   --chat-dir <chat> \
   --project-dir <project> \
-  --companions <none|ponytail,agy-fast,sidecar-studio> \
+  --companions <code-review-kit|code-review-kit,agy-fast,sidecar-studio|none> \
   --register
 ```
 
 说明：
-- `--register` 仅在目标包含 Antigravity 时传入，会自动将本插件父目录去重写入 `~/.gemini/config/plugins.json`（Antigravity 会跳过 Windows NTFS Junction，因此必须使用 `plugins.json` 注册）。
+- `--register` 仅在目标包含 Antigravity 时传入，会自动将本插件父目录去重写入 `~/.gemini/config/plugins.json`（一次注册即可同时发现同父目录下的 `fuckai-coding` 与 `code-review-kit`；Antigravity 会跳过 Windows NTFS Junction，因此必须使用 `plugins.json` 注册）。
 - 脚本会自动：
   1. 校验无残留 `{{...}}` 占位符；
   2. 生成本地 `rules/AGENTS.md`、`skills/project-delivery/SKILL.md`、`skills/project-delivery/scripts/check-project.mjs`、`skills/openspec-workflow/SKILL.md`、`skills/openspec-workflow/scripts/render-progress.mjs`；
@@ -135,11 +143,11 @@ node scripts/apply-config.mjs \
 
 | 目标平台 | 常驻规则落位（来自 `rules/AGENTS.md`） | 按需技能落位（来自 `skills/*/SKILL.md`） |
 | :--- | :--- | :--- |
-| **Antigravity** | 保留在插件目录 `rules/AGENTS.md` + 通过 `plugins.json` 注册父目录 | 保留在插件目录 `skills/*/SKILL.md`（自动发现） |
-| **Claude Code** | 追加或写入 `~/.claude/CLAUDE.md`（切勿覆盖用户已有其他规则） | 拷贝至 `~/.claude/skills/project-delivery/SKILL.md` 与 `~/.claude/skills/openspec-workflow/SKILL.md`（连同 `scripts/check-project.mjs`） |
-| **Cursor** | 写入 `.cursor/rules/fuckai-coding.mdc`（frontmatter 设 `alwaysApply: true`） | 写入 `.cursor/rules/project-delivery.mdc` 与 `.cursor/rules/openspec-workflow.mdc`（保留 `description` 按需触发） |
-| **Codex** | 追加或写入 `~/.codex/AGENTS.md` | 拷贝至 `~/.codex/skills/` 或项目技能目录 |
-| **Gemini CLI** | 追加或写入 `~/.gemini/GEMINI.md` | 拷贝至对应 `skills/` 目录或作为按需引用手册 |
+| **Antigravity** | 保留在 `fuckai-coding/rules/AGENTS.md` + 通过 `plugins.json` 注册父目录 | `fuckai-coding/skills/*` 与 `code-review-kit/skills/*`（同父目录自动发现） |
+| **Claude Code** | 追加或写入 `~/.claude/CLAUDE.md`（切勿覆盖用户已有其他规则） | 拷贝 `project-delivery`、`openspec-workflow`（连同 `scripts/`）以及 `code-review-kit` 的 `code-review`、`code-audit`、`tech-debt` 至 `~/.claude/skills/<name>/SKILL.md` |
+| **Cursor** | 写入 `.cursor/rules/fuckai-coding.mdc`（frontmatter 设 `alwaysApply: true`） | 将 `project-delivery`、`openspec-workflow` 与 `code-review`/`code-audit`/`tech-debt` 写入 `.cursor/rules/<name>.mdc`（保留 `description` 按需触发） |
+| **Codex** | 追加或写入 `~/.codex/AGENTS.md` | 拷贝全部 5 个技能至 `~/.codex/skills/` 或项目技能目录 |
+| **Gemini CLI** | 追加或写入 `~/.gemini/GEMINI.md` | 拷贝全部 5 个技能至对应 `skills/` 目录或作为按需引用手册 |
 
 > **安全提醒**：向已有的 `CLAUDE.md` / `AGENTS.md` / `GEMINI.md` 写入时，必须先读取原文件并**增量追加**（使用明确分隔标题），绝不能直接覆盖用户原有的其他个人规则。
 
@@ -151,7 +159,7 @@ node scripts/apply-config.mjs \
 
 1. **占位符检查**：搜索生成的 `rules/AGENTS.md` 与两个 `SKILL.md`，确认 **0 残留** `{{...}}`。
 2. **目录检查**：确认 `<主目录>/<chatDir>` 与 `<主目录>/<projectDir>` 已存在。
-3. **注册/落位检查**：确认目标平台配置文件（如 `~/.gemini/config/plugins.json` 或 `~/.claude/CLAUDE.md`）已生效且 JSON/Markdown 语法合法。
+3. **注册/落位检查**：确认目标平台配置文件（如 `~/.gemini/config/plugins.json` 或 `~/.claude/CLAUDE.md`）已生效且语法合法；若选择了安装 `code-review-kit`，确认 `code-review`、`code-audit`、`tech-debt` 三个技能已就位且不含冗余 `rules/` 目录。
 4. **简明汇报**：用简洁清单告知用户：
    - 已配置的工作主目录与子目录；
    - 当前生效的 Git 身份与 GitHub 登录/默认可见性状态；

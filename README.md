@@ -12,9 +12,9 @@
 
 ## 一、一句话安装（直接发给你的 AI）
 
-把下面这句话原样发给你的 AI Coding Agent 即可开始自动引导部署：
+把下面这句话原样发给你的 AI Coding Agent 即可自动引导部署**全局开发规范（`master` 分支）**，并**顺便一并安装独立按需审查插件 `code-review-kit`（`code-review-kit` 分支，零常驻 Token 开销）**：
 
-> 请帮我安装并部署开发规范仓库 `https://github.com/qq3273954515/fuckai-coding.git`，严格按照仓库里的 `INSTALL_FOR_AI.md` 检测我的本机环境并引导我完成所有自定义配置。
+> 请帮我安装并部署开发规范仓库 `https://github.com/qq3273954515/fuckai-coding.git`（含同仓库 `code-review-kit` 分支的审查插件），严格按照仓库里的 `INSTALL_FOR_AI.md` 检测我的本机环境并引导我完成所有自定义配置。
 
 > **私密仓库提示**：本仓库为私密（Private）仓库。如果当前机器还没登录 GitHub，AI 会在第一步自动引导你执行 `gh auth login` 或使用 SSH / HTTPS 凭据完成授权拉取。
 
@@ -58,7 +58,7 @@ node scripts/apply-config.mjs \
 | 5 | **默认主分支名（`--branch`）** | 可选 | 新建项目初始化 Git 仓库与 Worktree 主目录时的分支名 | `master`<br>可选 `main` 等自定义名称 | 渲染替换 `{{DEFAULT_BRANCH}}`，用于 `git init -b` 与版本号前缀 |
 | 6 | **工作区子目录名（`--chat-dir` / `--project-dir`）** | 可选 | 主目录下区分“非项目聊天产出”与“正式工程项目”的两个一级目录名 | `chat` / `project` | 渲染替换 `{{CHAT_DIR}}` / `{{PROJECT_DIR}}` 并自动创建对应目录 |
 | 7 | **目标生效 AI 平台** | 必填 | 决定规则与技能注册到哪些工具（支持同时配置多个） | 自动识别当前对话平台（如 Antigravity） | Antigravity 自动注册 `~/.gemini/config/plugins.json`；其他平台按映射表写入 |
-| 8 | **配套插件联动（`--companions`）** | 可选 | 决定多插件协同条款是否显式联动 `ponytail`（按需审查技能）、`agy-fast`、`antigravity-sidecar-studio` | 自动探测本机已装插件；未装则填 `none`（核心极简编码规则已内置，不依赖外部插件） | 渲染替换 `{{COMPANION_RULE}}`，避免引用本机不存在的插件 |
+| 8 | **配套审查插件 `code-review-kit` 与工具联动（`--companions`）** | 推荐 | 决定是否同时从本仓库 `code-review-kit` 分支安装纯按需审查插件（`/code-review`、`/code-audit`、`/tech-debt`，零常驻规则），以及是否联动 `agy-fast`、`antigravity-sidecar-studio` | 默认推荐安装 `code-review-kit`；其他插件按本机探测结果自动勾选 | 自动克隆 `code-review-kit` 分支至同级插件目录，并渲染替换 `{{COMPANION_RULE}}` |
 
 > 本地渲染结果会记录在仓库根目录下被 `.gitignore` 忽略的 `config.json` 中，方便随时查看当前生效参数，绝不会被误提交回 Git。
 
@@ -122,7 +122,7 @@ node scripts/apply-config.mjs \
   3. **规模与模糊度分流**：达到明确门槛（跨 ≥2 个模块、改动对外接口/数据结构、或 ≥3 步架构变更）必走 `openspec-workflow`，具体编码仍遵循 §2 最小完整改动；交互/方向模糊先问选项，内部细节取最小方案；
   4. **前端注释边界覆盖外部编码规则**：即使同时启用 `ponytail` 等编码插件，前端文件仍严禁写入业务说明与 `shortcut:` 注释；
   5. **UI 原型与谷歌设计规范固定语句触发（`stitch`）**：仅当用户明确调用 `/stitch`，或发出「UI 设计 / 前端设计 / 页面设计要符合谷歌设计规范 / Google 设计规范 / Material Design / Stitch 设计规范」等明确指令时才触发，平时静默不干预，且产出仍须服从前端零业务注释与根目录整洁原则；
-  6. **配套工具协同**：按安装时的 `--companions` 参数松耦合对接 `agy-fast`（MCP 批处理工具路由）、`antigravity-sidecar-studio`（侧边栏预览链接）与 `ponytail`（按需深度审查技能）。
+  6. **配套工具协同**：按安装时的 `--companions` 参数松耦合对接 `code-review-kit`（同仓库独立分支提供的 `/code-review`、`/code-audit`、`/tech-debt` 纯按需只读审查技能，零常驻规则冲突）、`agy-fast`（MCP 批处理工具路由）与 `antigravity-sidecar-studio`（侧边栏预览链接）。
 - **详细作用（解决什么痛点）**：
   - **彻底消灭插件规则打架与重复烧 Token**：核心编码哲学已整合进本规范单一权威源，工具类插件（`agy-fast`、`sidecar-studio`）和原型类插件（`stitch`）各司其职、互不越界。
 
@@ -177,10 +177,15 @@ node scripts/apply-config.mjs \
 
 ---
 
-## 五、仓库目录结构
+## 五、仓库分支与目录结构
+
+本仓库采用**双分支独立插件结构**（一句话安装默认同时部署两个插件，零冲突）：
+
+- **`master` 分支（全局开发规范主体 `fuckai-coding`）**：常驻精简规则 + `project-delivery` + `openspec-workflow`（含进度 HTML 看板脚本）。
+- **`code-review-kit` 分支（独立按需审查插件 `code-review-kit`）**：零常驻规则（0 常驻上下文开销），提供 `/code-review`（改动审查）、`/code-audit`（全仓体检）、`/tech-debt`（技术债盘点）三个严格只读技能。
 
 ```text
-fuckai-coding/
+fuckai-coding/ (master 分支)
 ├── README.md                                              # 完整规范详解、一句话安装入口与自定义配置总览
 ├── INSTALL_FOR_AI.md                                      # 给 AI 看的引导式自动部署操作剧本
 ├── plugin.json                                            # Antigravity 插件元数据
@@ -196,6 +201,14 @@ fuckai-coding/
         └── openspec-workflow/
             ├── SKILL.md                                   # 复杂需求拆解、OpenSpec 增量规范与 HTML 进度看板技能模板
             └── scripts/render-progress.mjs                # 零依赖 OpenSpec 进度 HTML 看板生成脚本
+
+code-review-kit/ (code-review-kit 分支)
+├── plugin.json                                            # 独立插件元数据（无 rules/ 目录，零常驻开销）
+├── README.md                                              # 插件说明
+└── skills/
+    ├── code-review/SKILL.md                               # /code-review 改动与调用方审查
+    ├── code-audit/SKILL.md                                # /code-audit 全仓深度体检
+    └── tech-debt/SKILL.md                                 # /tech-debt 技术债与前端违规注释扫描
 ```
 
 ---
