@@ -74,7 +74,7 @@ releases/
 ## 4. 交付闭环与合规自检
 
 用户明确确认“提交 / 交付版本”时，依次完成：
-1. 若存在未归档的 `openspec/changes/<change-id>/`，先完成验收与归档（合并增量回 `openspec/specs/`）。
+1. 若存在未归档的 `openspec/changes/<change-id>/`，先完成验收与归档（合并增量回 `openspec/specs/`），并刷新 `openspec/progress.html` 进度看板。
 2. 按第 3 节规则进位版本，执行 `git commit` 并打标签（如 `git tag {{DEFAULT_BRANCH}}-v0.1.0`）。
 3. 整理完整交付包（源码、`.md` 说明、运行文件及必要环境），压缩存入对应分支 `releases/`（如 `<项目名>-{{DEFAULT_BRANCH}}-v0.1.0.zip`），不覆盖旧版。
 4. 运行合规自检脚本确认目录与 `.gitignore` 齐全：`node "<plugin>/skills/project-delivery/scripts/check-project.mjs" "<分支路径>"`。

@@ -121,7 +121,7 @@ node scripts/apply-config.mjs \
   2. **产出路径与交付唯一权威**：目录落位、Git Worktree、SemVer 与发布流程一律以 `project-delivery` 为准；`openspec/` 归项目分支根目录并由 Git 追踪；
   3. **规模与模糊度分流**：达到明确门槛（跨 ≥2 个模块、改动对外接口/数据结构、或 ≥3 步架构变更）必走 `openspec-workflow`，具体编码仍遵循 §2 最小完整改动；交互/方向模糊先问选项，内部细节取最小方案；
   4. **前端注释边界覆盖外部编码规则**：即使同时启用 `ponytail` 等编码插件，前端文件仍严禁写入业务说明与 `shortcut:` 注释；
-  5. **UI 原型插件护栏（如 `stitch`）**：仅在用户明确调用 `/stitch` 或指定设计稿转代码时生效，平时不得主动扩写复杂页面或强制拆分冗余组件，且产出仍须服从前端零业务注释与根目录整洁原则；
+  5. **UI 原型与谷歌设计规范固定语句触发（`stitch`）**：仅当用户明确调用 `/stitch`，或发出「UI 设计 / 前端设计 / 页面设计要符合谷歌设计规范 / Google 设计规范 / Material Design / Stitch 设计规范」等明确指令时才触发，平时静默不干预，且产出仍须服从前端零业务注释与根目录整洁原则；
   6. **配套工具协同**：按安装时的 `--companions` 参数松耦合对接 `agy-fast`（MCP 批处理工具路由）、`antigravity-sidecar-studio`（侧边栏预览链接）与 `ponytail`（按需深度审查技能）。
 - **详细作用（解决什么痛点）**：
   - **彻底消灭插件规则打架与重复烧 Token**：核心编码哲学已整合进本规范单一权威源，工具类插件（`agy-fast`、`sidecar-studio`）和原型类插件（`stitch`）各司其职、互不越界。
@@ -166,10 +166,11 @@ node scripts/apply-config.mjs \
 参考 [Fission-AI/OpenSpec](https://github.com/Fission-AI/OpenSpec)，仅在项目内的**非平凡变更**（新功能、跨模块改造、接口/架构调整、多步骤复杂需求）时触发。
 
 - **明确豁免边界**：单文件小修、文案微调、明确单点 Bug、只读审查问答以及非项目 `chat/` 对话**全部豁免**，不搞形式主义。
-- **三步闭环（Propose → Apply → Verify & Archive）**：
-  1. **Propose（先拆解再写码）**：在 `openspec/changes/<change-id>/` 下创建轻量的 `proposal.md`（目的/范围/非目标）、`specs/`（只写 `ADDED` / `MODIFIED` / `REMOVED` 增量）、`tasks.md`（可执行步骤清单），先与你对齐方案和取舍。
+- **四步闭环（Propose → Apply → Verify & Archive → Progress HTML）**：
+  1. **Propose（先拆解再写码）**：在 `openspec/changes/<change-id>/` 下创建轻量的 `proposal.md`（目的/范围/非目标）、`specs/`（只写 `ADDED` / `MODIFIED` / `REMOVED` 增量）、`tasks.md`（支持 `[x]` 已实现、`[~]` 部分实现、`[ ]` 未实现、`[-]` 暂缓），先与你对齐方案和取舍。
   2. **Apply（分步实现与勾选）**：确认后再按任务逐阶段编码验证，完成一项勾选一项。
   3. **Verify & Archive（验收合并归档）**：核对实现与规范一致后，将变更移入 `openspec/changes/archive/YYYY-MM-DD-<change-id>/`，并将增量合并回权威规范 `openspec/specs/`。
+  4. **可视化进度看板（`openspec/progress.html`）**：运行内置零依赖脚本 `scripts/render-progress.mjs`，自动把 `openspec/changes/`、`archive/`、`specs/`（以及可选的 `requirements.json`）汇总成单文件离线 HTML 进度看板（顶部统计卡片、彩色分段进度条、状态/阶段筛选、实时搜索、打印友好），双击即可一眼看清项目全貌与最新进度。
 - **详细作用（解决什么痛点）**：
   - **防止 AI 面对大需求蒙头乱写**：强迫先把边界、取舍和步骤摊开确认，大幅降低架构漂移和整片返工。
   - **沉淀可版本化的项目说明书**：每次功能演进都自动更新 `openspec/specs/`，以后新开对话或换新 AI 接手项目时，看一眼 `openspec/specs/` 就能秒懂全貌。
@@ -193,7 +194,8 @@ fuckai-coding/
         │   ├── SKILL.md                                   # 路径、Git Worktree、SemVer 与交付闭环技能模板
         │   └── scripts/check-project.mjs                  # 项目目录与 .gitignore 合规自检脚本
         └── openspec-workflow/
-            └── SKILL.md                                   # 复杂需求拆解与 OpenSpec 增量规范技能模板
+            ├── SKILL.md                                   # 复杂需求拆解、OpenSpec 增量规范与 HTML 进度看板技能模板
+            └── scripts/render-progress.mjs                # 零依赖 OpenSpec 进度 HTML 看板生成脚本
 ```
 
 ---

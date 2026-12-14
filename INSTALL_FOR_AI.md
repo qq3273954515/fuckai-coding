@@ -107,13 +107,13 @@ node scripts/apply-config.mjs \
 - `--register` 仅在目标包含 Antigravity 时传入，会自动将本插件父目录去重写入 `~/.gemini/config/plugins.json`（Antigravity 会跳过 Windows NTFS Junction，因此必须使用 `plugins.json` 注册）。
 - 脚本会自动：
   1. 校验无残留 `{{...}}` 占位符；
-  2. 生成本地 `rules/AGENTS.md`、`skills/project-delivery/SKILL.md`、`skills/project-delivery/scripts/check-project.mjs`、`skills/openspec-workflow/SKILL.md`；
+  2. 生成本地 `rules/AGENTS.md`、`skills/project-delivery/SKILL.md`、`skills/project-delivery/scripts/check-project.mjs`、`skills/openspec-workflow/SKILL.md`、`skills/openspec-workflow/scripts/render-progress.mjs`；
   3. 写入本地配置快照 `config.json`（已被 `.gitignore` 忽略）；
   4. 自动创建 `<主目录>/<chatDir>` 与 `<主目录>/<projectDir>`（如需跳过可加 `--no-init-dirs`）。
 
 ### 3.4 无 Node.js 时的手动替换回退方案
 
-如果目标机器未安装 Node.js，请由你（AI Agent）直接读取 `templates/` 下 4 个文件并写入根目录对应位置（`rules/`、`skills/`），手动完成全部占位符替换：
+如果目标机器未安装 Node.js，请由你（AI Agent）直接读取 `templates/` 下 5 个文件并写入根目录对应位置（`rules/`、`skills/`），手动完成全部占位符替换：
 
 | 占位符 | 替换规则 |
 | :--- | :--- |

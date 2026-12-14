@@ -23,14 +23,20 @@ description: >-
 位于项目分支根目录 `openspec/`（区分于 `prompts/`：后者存用户原始素材与数据，前者存随代码演进的工程规范）：
 
 - `openspec/specs/`：系统当前权威事实规范（source of truth）。
+- `openspec/progress.html`：由脚本自动生成的单文件离线进度看板（含顶部统计卡、分段进度条、状态/阶段筛选与关键词搜索，双击即可查看，支持打印导出 PDF）。
+- `openspec/requirements.json`（可选）：当项目需要按业务功能模块精细分组、标注原始需求来源或 `part`/`hold` 状态时维护，生成脚本会自动优先汇总展示。
 - `openspec/changes/<change-id>/`：本次变更的增量目录（保持轻量，拒绝冗长 PRD）：
   - `proposal.md`：变更目的、范围与非目标。
   - `specs/`：增量行为规范（仅列 `ADDED` / `MODIFIED` / `REMOVED`）。
-  - `tasks.md`：可执行步骤清单。
+  - `tasks.md`：可执行步骤清单（支持 `- [x]` 已实现、`- [~]` 部分实现、`- [ ]` 未实现、`- [-]` 暂缓/不做）。
   - `design.md`（可选）：仅在涉及复杂技术方案或架构权衡时编写。
 
-## 4. 执行闭环（Propose → Apply → Verify & Archive）
+## 4. 执行闭环（Propose → Apply → Verify & Archive → Progress HTML）
 
-1. **Propose**：创建 `openspec/changes/<change-id>/`，补全 `proposal.md`、`specs/` 与 `tasks.md`，与用户对齐方案。
-2. **Apply**：严格按规范边界与最小改动原则逐阶段实现，完成一项勾选一项 `tasks.md`。
+1. **Propose**：创建 `openspec/changes/<change-id>/`，补全 `proposal.md`、`specs/` 与 `tasks.md`，与用户对齐方案；同步生成初始 `openspec/progress.html`。
+2. **Apply**：严格按规范边界与最小改动原则逐阶段实现，完成一项勾选一项 `tasks.md`（部分完成标 `[~]`，暂缓标 `[-]`），并在关键里程碑刷新 `openspec/progress.html`。
 3. **Verify & Archive**：校验代码与规范一致后，将变更目录移入 `openspec/changes/archive/YYYY-MM-DD-<change-id>/`，并将增量规范合并回 `openspec/specs/`。
+4. **刷新可视化进度看板**：每次 Propose / 里程碑 / 归档完成后，运行零依赖生成脚本更新 `openspec/progress.html`（并提示用户可在浏览器或 Sidecar Studio 中直观查阅）：
+   ```bash
+   node "<plugin>/skills/openspec-workflow/scripts/render-progress.mjs" "<分支路径>"
+   ```

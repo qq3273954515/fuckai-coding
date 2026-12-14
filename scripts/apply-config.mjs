@@ -11,6 +11,7 @@ const TEMPLATE_FILES = [
   'skills/project-delivery/SKILL.md',
   'skills/project-delivery/scripts/check-project.mjs',
   'skills/openspec-workflow/SKILL.md',
+  'skills/openspec-workflow/scripts/render-progress.mjs',
 ];
 
 function normalizeRoot(input) {
