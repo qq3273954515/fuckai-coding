@@ -2,5 +2,5 @@
   "name": "fuckai-coding",
   "displayName": "FuckAI Coding (Global Dev Standards)",
   "description": "开箱即用、支持引导式自定义部署的 AI 全局开发规范（精简常驻规则 + project-delivery / openspec-workflow 按需技能）",
-  "version": "1.3.0"
+  "version": "1.3.1"
 }
